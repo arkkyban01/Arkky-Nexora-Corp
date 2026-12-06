@@ -7,7 +7,7 @@
     <title>Dictionary English sha Khasi</title>
 
     <link rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         * {
@@ -133,7 +133,9 @@
         }
 
         @keyframes spin {
-            100% { transform: rotate(360deg); }
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         .spinner {
@@ -270,292 +272,223 @@
 
 <script>
 
-    // =====================================
-    // DICTIONARY DATABASE
-    // Keep adding your dictionary words here
-    // =====================================
+// =====================================
+// DICTIONARY DATABASE
+// =====================================
 
-    const localDictionary = {
-        "a": `<strong><u>Khasi word:</u></strong><br><br>
-              <em><p><i>Noun:</i></p>
-              <p>=> U; Ka; Uwei; Kawei; Shi.
-              U dak pule alphabet u ba nyngkong napdeng ki alphabet phareng.</p></em>`,
+const localDictionary = {
 
-        "aardvark": `<strong><u>Khasi word:</u></strong><br><br>
-              <em><p><i>Noun:</i></p>
-              <p>=> U kynja mrad uba bam dkhiew.</p></em>`,
+    "a": `<strong><u>Khasi word:</u></strong><br><br>
+          <em><p><i>Noun:</i></p>
+          <p>=> U; Ka; Uwei; Kawei; Shi.
+          U dak pule alphabet u ba nyngkong napdeng ki alphabet phareng.</p></em>`,
 
-        "aback": `<strong><u>Khasi word:</u></strong><br><br>
-              <em><p><i>Adverb:</i></p>
-              <p>=> Kyndit; Kyndit kynsan; Shadien.</p></em>`
-    };
+    "aardvark": `<strong><u>Khasi word:</u></strong><br><br>
+          <em><p><i>Noun:</i></p>
+          <p>=> U kynja mrad uba bam dkhiew.</p></em>`,
 
-    const secondaryExampleDatabase = {
-        "a": "I saw a bird.",
-        "c": "U dak ba lai na pdeng ki alphabet."
-    };
+    "aback": `<strong><u>Khasi word:</u></strong><br><br>
+          <em><p><i>Adverb:</i></p>
+          <p>=> Kyndit; Kyndit kynsan; Shadien.</p></em>`
+};
 
-    // =====================================
-    // ADVERTISEMENT SCHEDULE
-    // =====================================
 
-    // Interstitial: search 1, 5, 10, 20, 25, 35, 40, 50, 55, 65, 70, 80, 85, 95, 100
-    // Rewarded: search 15, 30, 45, 60, 75, 90, 105
-    // These lists do not overlap.
+const secondaryExampleDatabase = {
+    "a": "I saw a bird.",
+    "c": "U dak ba lai na pdeng ki alphabet."
+};
 
-  
+
+// =====================================
+// INTERSTITIAL AD SCHEDULE
+// =====================================
+
+// Show an interstitial after every 10 searches.
+// Ads appear at searches 1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, etc.
+
+let searchCount = 0;
+
 function shouldShowInterstitial(count) {
-    return [
-        1, 5, 10, 20, 25, 35, 40,
-        50, 55, 65, 70, 80, 85, 95, 100
-    ].includes(count);
-}
-
-function shouldShowRewarded(count) {
-    return [
-        15, 30, 45, 60, 75, 90, 105
-    ].includes(count);
+    return count === 1 || (count >= 5 && count % 5 === 0);
 }
 
 
-    let searchCount = 0;
-    let firstSearchRewardAsked = false;
-    let pendingWord = "";
-    let rewardWaiting = false;
-    let adRequestPending = false;
+// =====================================
+// OTHER VARIABLES
+// =====================================
 
-    const cardThemes = [
-        "#dbeafe",
-        "#dcfce7",
-        "#fef3c7",
-        "#fee2e2",
-        "#ede9fe",
-        "#fce7f3",
-        "#cffafe",
-        "#f3f4f6"
-    ];
+let isSearching = false;
 
-    // =====================================
-    // SEARCH FUNCTIONS
-    // =====================================
+const cardThemes = [
+    "#dbeafe",
+    "#dcfce7",
+    "#fef3c7",
+    "#fee2e2",
+    "#ede9fe",
+    "#fce7f3",
+    "#cffafe",
+    "#f3f4f6"
+];
 
-    function hideResults() {
-        document.getElementById("definitionBox")
-            .classList.add("hidden");
+
+// =====================================
+// HIDE PREVIOUS RESULTS
+// =====================================
+
+function hideResults() {
+    document.getElementById("definitionBox")
+        .classList.add("hidden");
+}
+
+
+// =====================================
+// SEARCH FUNCTION
+// =====================================
+
+function handleSearch() {
+
+    if (isSearching) return;
+
+    const word = document.getElementById("wordInput")
+        .value.trim().toLowerCase();
+
+    if (!word) {
+        alert("Sngewbha thoh ka kyntien.");
+        return;
     }
 
-    function handleSearch() {
+    executeSearch(word);
+}
 
-        if (adRequestPending) return;
 
-        const word = document.getElementById("wordInput")
-            .value.trim().toLowerCase();
+// =====================================
+// INTERSTITIAL AD FUNCTION
+// =====================================
 
-        if (!word) {
-            alert("Sngewbha thoh ka kyntien.");
-            return;
-        }
+function executeSearch(word) {
 
-        // Ask for an optional rewarded ad before first search
-        if (!firstSearchRewardAsked) {
+    if (isSearching) return;
 
-            firstSearchRewardAsked = true;
+    isSearching = true;
 
-            const wantReward = confirm(
-                "Watch a rewarded ad before your first search?"
-            );
+    searchCount++;
 
-            if (wantReward) {
-                requestRewardedAd(word);
-                return;
-            }
-        }
+    // Display the dictionary result.
+    continueSearch(word);
 
-        executeSearch(word);
-    }
-
-    function executeSearch(word) {
-
-        if (adRequestPending) return;
-
-        searchCount++;
-
-        if (shouldShowInterstitial(searchCount)) {
-
-            continueSearch(word);
-
-            if (typeof Android !== "undefined") {
-                try {
-                    Android.showInterstitial();
-                } catch (error) {
-                    console.error("Interstitial error:", error);
-                }
-            }
-
-            return;
-        }
-
-        if (shouldShowRewarded(searchCount)) {
-            requestRewardedAd(word);
-            return;
-        }
-
-        continueSearch(word);
-    }
-
-    // =====================================
-    // REWARDED AD REQUEST
-    // =====================================
-
-    function requestRewardedAd(word) {
-
-        pendingWord = word;
-        rewardWaiting = true;
-        adRequestPending = true;
+    // Show interstitial after every 10 searches.
+    if (shouldShowInterstitial(searchCount)) {
 
         if (typeof Android !== "undefined") {
 
             try {
-                Android.showRewarded();
+                Android.showInterstitial();
             } catch (error) {
-                console.error("Rewarded ad error:", error);
-                onRewardUnavailable();
+                console.error("Interstitial error:", error);
             }
 
         } else {
-
-            // Website/browser preview: no real rewarded ad.
-            alert(
-                "Rewarded advertisements are available only " +
-                "inside the Android app."
-            );
-
-            onRewardUnavailable();
+            console.log("Interstitial ads are available inside the Android app.");
         }
     }
+}
 
-    // Sketchware must call this ONLY after the user earns the reward.
-    function onRewardEarned() {
 
-        if (!rewardWaiting) return;
+// =====================================
+// DISPLAY SEARCH RESULTS
+// =====================================
 
-        rewardWaiting = false;
-        adRequestPending = false;
+function continueSearch(word) {
 
-        const word = pendingWord;
-        pendingWord = "";
+    const loader = document.getElementById("searchLoader");
+    const defBox = document.getElementById("definitionBox");
 
-        continueSearch(word);
-    }
+    loader.classList.remove("hidden");
+    defBox.classList.add("hidden");
 
-    // Sketchware calls this if the ad fails, is unavailable,
-    // or closes without earning a reward.
-    function onRewardUnavailable() {
+    setTimeout(function() {
 
-        if (!rewardWaiting) return;
+        const definition =
+            localDictionary[word] || "Khlem ïoh jingbatai.";
 
-        rewardWaiting = false;
-        adRequestPending = false;
+        const example =
+            secondaryExampleDatabase[word] || "Khlem don Nongmuna.";
 
-        pendingWord = "";
+        loader.classList.add("hidden");
 
-        alert(
-            "The rewarded advertisement was not completed. " +
-            "Please try searching again."
-        );
-    }
+        document.getElementById("htmlContentArea").innerHTML =
+            definition;
 
-    // =====================================
-    // DISPLAY SEARCH RESULTS
-    // =====================================
+        document.getElementById("exampleText").innerText =
+            example;
 
-    function continueSearch(word) {
+        const randomColor =
+            cardThemes[Math.floor(Math.random() * cardThemes.length)];
 
-        const loader = document.getElementById("searchLoader");
-        const defBox = document.getElementById("definitionBox");
+        defBox.style.backgroundColor = randomColor;
 
-        loader.classList.remove("hidden");
-        defBox.classList.add("hidden");
+        document.getElementById("wordWatermark").innerText =
+            word.toUpperCase();
 
-        setTimeout(function() {
+        defBox.classList.remove("hidden");
 
-            const definition =
-                localDictionary[word] || "Khlem ïoh jingbatai.";
+        isSearching = false;
 
-            const example =
-                secondaryExampleDatabase[word] || "Khlem don Nongmuna.";
+    }, 150);
+}
 
-            loader.classList.add("hidden");
 
-            document.getElementById("htmlContentArea").innerHTML =
-                definition;
+// =====================================
+// SHARE APP
+// =====================================
 
-            document.getElementById("exampleText").innerText =
-                example;
+function shareApp() {
 
-            const randomColor =
-                cardThemes[Math.floor(Math.random() * cardThemes.length)];
+    const shareText =
+        "📚 KB's Dictionary English sha Khasi\n\n" +
+        "Learn Khasi and English easily!\n\n" +
+        "Download the app from our official download page.";
 
-            defBox.style.backgroundColor = randomColor;
+    if (navigator.share) {
 
-            document.getElementById("wordWatermark").innerText =
-                word.toUpperCase();
+        navigator.share({
+            title: "KB's Dictionary",
+            text: shareText
+        }).catch(function(error) {
+            console.log("Share cancelled:", error);
+        });
 
-            defBox.classList.remove("hidden");
+    } else {
 
-        }, 150);
-    }
+        if (navigator.clipboard &&
+            navigator.clipboard.writeText) {
 
-    // =====================================
-    // SHARE APP
-    // =====================================
-
-    function shareApp() {
-
-        const shareText =
-            "📚 KB's Dictionary English sha Khasi\n\n" +
-            "Learn Khasi and English easily!\n\n" +
-            "Download the app from our official download page.";
-
-        if (navigator.share) {
-
-            navigator.share({
-                title: "KB's Dictionary",
-                text: shareText
-            }).catch(function(error) {
-                console.log("Share cancelled:", error);
-            });
+            navigator.clipboard.writeText(shareText)
+                .then(function() {
+                    alert("Share message copied!");
+                })
+                .catch(function() {
+                    alert(shareText);
+                });
 
         } else {
-
-            if (navigator.clipboard &&
-                navigator.clipboard.writeText) {
-
-                navigator.clipboard.writeText(shareText)
-                    .then(function() {
-                        alert("Share message copied!");
-                    })
-                    .catch(function() {
-                        alert(shareText);
-                    });
-
-            } else {
-                alert(shareText);
-            }
+            alert(shareText);
         }
     }
+}
 
-    // =====================================
-    // INTERNET STATUS
-    // =====================================
 
-    window.addEventListener("online", function() {
-        console.log("Internet connected");
-    });
+// =====================================
+// INTERNET STATUS
+// =====================================
 
-    window.addEventListener("offline", function() {
-        console.log("Internet disconnected");
-    });
+window.addEventListener("online", function() {
+    console.log("Internet connected");
+});
+
+window.addEventListener("offline", function() {
+    console.log("Internet disconnected");
+});
 
 </script>
 

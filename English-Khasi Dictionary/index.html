@@ -303,13 +303,20 @@
     // Rewarded: search 15, 30, 45, 60
     // These lists do not overlap.
 
-    function shouldShowInterstitial(count) {
-        return [5, 10, 20, 40, 70].includes(count);
-    }
+  
+function shouldShowInterstitial(count) {
+    return [
+        1, 5, 10, 20, 25, 35, 40,
+        50, 55, 65, 70, 80, 85, 95, 100
+    ].includes(count);
+}
 
-    function shouldShowRewarded(count) {
-        return [15, 30, 45, 60].includes(count);
-    }
+function shouldShowRewarded(count) {
+    return [
+        15, 30, 45, 60, 75, 90, 105
+    ].includes(count);
+}
+
 
     let searchCount = 0;
     let firstSearchRewardAsked = false;

@@ -1227,9 +1227,13 @@ function executeSearch(word) {
     setTimeout(function() {
 
         // REWARDED AD SEARCHES
-        if (shouldShowRewardedInterstitial(currentSearch)) {
+       // REWARDED AD SEARCHES: 15, 30, 45, 60, 75, 90, 105
 
-            showRewardIntro();
+if (shouldShowRewardedInterstitial(currentSearch)) {
+
+    showRewardIntro();
+
+}
 
         }
 

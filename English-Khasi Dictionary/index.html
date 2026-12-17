@@ -796,9 +796,9 @@
         <h3>Dictionary Reward</h3>
 
         <p style="margin:15px 0;line-height:1.6;">
-            Watch a short advertisement to earn
-            1 in-app reward point.
-        </p>
+    Watch a short advertisement to earn
+    5 coins.
+</p>
 
         <p style="font-size:12px;color:#64748b;margin-bottom:18px;">
             You can choose to continue or skip this advertisement.
@@ -1199,6 +1199,7 @@ function handleSearch() {
 // =====================================
 
 
+
 function executeSearch(word) {
 
     if (isSearching) return;
@@ -1208,7 +1209,6 @@ function executeSearch(word) {
     // Increase search count
     searchCount++;
 
-    // Capture this search number
     const currentSearch = searchCount;
 
     // Save search count
@@ -1217,27 +1217,23 @@ function executeSearch(word) {
         String(searchCount)
     );
 
-    // Save search history
+    // Save history
     saveSearchHistory(word);
 
-    // Display search result
+    // Display result
     continueSearch(word);
 
-    // Wait for search result to appear
+    // Trigger ads after search
     setTimeout(function() {
 
-        // REWARDED AD SEARCHES
-       // REWARDED AD SEARCHES: 15, 30, 45, 60, 75, 90, 105
+        // REWARDED ADS
+        if (shouldShowRewardedInterstitial(currentSearch)) {
 
-if (shouldShowRewardedInterstitial(currentSearch)) {
-
-    showRewardIntro();
-
-}
+            showRewardIntro();
 
         }
 
-        // NORMAL INTERSTITIAL AD SEARCHES
+        // INTERSTITIAL ADS
         else if (shouldShowInterstitial(currentSearch)) {
 
             if (
@@ -1245,37 +1241,24 @@ if (shouldShowRewardedInterstitial(currentSearch)) {
                 typeof Android.showInterstitial === "function"
             ) {
 
-                try {
+                Android.showInterstitial();
 
-                    Android.showInterstitial();
-
-                    console.log(
-                        "Interstitial requested at search:",
-                        currentSearch
-                    );
-
-                } catch(error) {
-
-                    console.error(
-                        "Interstitial error:",
-                        error
-                    );
-
-                }
+                console.log(
+                    "Interstitial requested:",
+                    currentSearch
+                );
 
             } else {
 
                 console.error(
-                    "Android.showInterstitial() is unavailable."
+                    "Android interstitial bridge unavailable."
                 );
-
             }
-
         }
 
-    }, 300);
-
+    }, 500);
 }
+
 
 // =====================================
 // DISPLAY SEARCH RESULTS
@@ -1363,7 +1346,7 @@ function startRewardedInterstitial() {
 
         try {
 
-            Android.showRewardedInterstitial();
+            Android.showRewarded();
 
         } catch(error) {
 
@@ -1407,7 +1390,7 @@ function onRewardEarned(amount, rewardType) {
 
     rewardedAdPending = false;
 
-    amount = Number(amount) || 1;
+    amount = Number(amount) || 5;
 
     // SAVE IN-APP REWARD POINTS
 

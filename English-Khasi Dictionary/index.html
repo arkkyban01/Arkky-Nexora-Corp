@@ -1,1570 +1,674 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dictionary English sha Khasi</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dictionary English sha Khasi</title>
 
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet"
+ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:sans-serif;background:#f8fafc;color:#1e293b;min-height:100vh;padding-bottom:30px}
+header{background:#2563eb;color:white;padding:10px;display:flex;align-items:center;gap:15px;box-shadow:0 4px 8px #0002;position:relative;z-index:200}
+.brand-box{width:40px;height:40px;border-radius:50%;background:#1d4ed8;overflow:hidden;flex-shrink:0}
+.brand-box img{width:100%;height:100%;object-fit:cover}
+header h1{font-size:21px}
+.menu-button{margin-left:auto;background:white;color:#2563eb;padding:9px 14px;border-radius:50%;font-size:19px;cursor:pointer}
+.menu-dropdown{position:absolute;top:58px;right:10px;width:220px;background:white;border-radius:12px;box-shadow:0 5px 20px #0003;padding:7px 0;display:none;z-index:300;overflow:hidden}
+.menu-dropdown.show{display:block}
+.menu-dropdown button{width:100%;background:white;color:#334155;border:0;border-radius:0;text-align:left;padding:13px 16px;font-size:14px;font-weight:normal;display:flex;align-items:center;gap:13px;cursor:pointer}
+.menu-dropdown button i{width:18px;color:#2563eb;text-align:center}
+.menu-dropdown button:hover{background:#eff6ff}
+.menu-divider{border-top:1px solid #e2e8f0;margin:5px 0}
+main,.content-page{max-width:700px;margin:15px auto;padding:0 15px}
+.search-box{background:white;padding:15px;border-radius:30px;border:2px solid #e2e8f0;display:flex;gap:7px}
+input,textarea{flex:1;min-width:0;padding:10px;border:2px solid #e2e8f0;border-radius:15px;font-size:14px;outline:none;font-family:sans-serif}
+input:focus,textarea:focus{border-color:#2563eb}
+button{background:#2563eb;color:white;padding:8px 15px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+button:hover{background:#1d4ed8}
+.hidden{display:none!important}
+.card{background:white;border:2px solid #e2e8f0;padding:10px;border-radius:15px;margin-top:15px}
+.loader{text-align:center;margin:20px 0}
+.spinner{border:4px solid #e2e8f0;border-top:4px solid #2563eb;border-radius:50%;width:40px;height:40px;animation:spin 1s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-card{position:relative;overflow:hidden}
+.kba-watermark{position:absolute;top:7px;right:10px;font-size:14px;font-weight:bold;color:#2563eb40;pointer-events:none}
+.word-watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:60px;font-weight:bold;color:#0000000d;white-space:nowrap;pointer-events:none;user-select:none}
+.content-page{margin:20px auto}
+.page-card{background:white;padding:20px;border:2px solid #e2e8f0;border-radius:15px;margin-top:15px;line-height:1.7}
+.page-card h2{color:#2563eb;margin-bottom:15px}
+.page-card h3{margin-top:15px;margin-bottom:7px}
+.page-card p{margin-bottom:12px}
+.back-button{margin-top:15px;background:#64748b}
+.history-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f1f5f9;padding:12px;border-radius:10px;margin-top:10px}
+.history-word{font-weight:bold;color:#1e293b;word-break:break-word}
+.history-date{font-size:11px;color:#64748b;margin-top:4px}
+.history-search-button{flex-shrink:0;padding:7px 12px;font-size:12px}
+.history-actions{display:flex;justify-content:flex-end;margin-bottom:15px}
+.clear-history{background:#dc2626;font-size:12px}
+.empty-history{text-align:center;color:#64748b;padding:25px 10px}
+.feedback-form{display:flex;flex-direction:column;gap:12px}
+.feedback-form input,.feedback-form textarea{width:100%}
+.feedback-form textarea{min-height:120px;resize:vertical}
+.feedback-form button{padding:12px}
+.page-icon{font-size:35px;color:#2563eb;margin-bottom:12px}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px;z-index:500}
+.modal-content{background:white;padding:20px;border-radius:12px;width:100%;max-width:350px}
 
-        body {
-            font-family: sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
-            min-height: 100vh;
-            padding-bottom: 30px;
-        }
+/* Advertisement area shown when no dictionary definition is available */
+.result-ad-slot{margin-top:18px;padding:14px;background:#f1f5f9;border:1px dashed #94a3b8;border-radius:10px;text-align:center;color:#64748b}
+.result-ad-slot small{display:block;margin-bottom:8px;font-size:11px;letter-spacing:1px}
+.result-ad-slot p{font-size:13px}
 
-        header {
-            background: #2563eb;
-            color: white;
-            padding: 10px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            position: relative;
-            z-index: 200;
-        }
-
-        .brand-box {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: #1d4ed8;
-            overflow: hidden;
-            flex-shrink: 0;
-        }
-
-        .brand-box img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        header h1 {
-            font-size: 21px;
-        }
-
-        /* THREE DOT BUTTON */
-
-        .menu-button {
-            margin-left: auto;
-            background: white;
-            color: #2563eb;
-            padding: 9px 14px;
-            border-radius: 50%;
-            font-size: 19px;
-            cursor: pointer;
-        }
-
-        .menu-button:hover {
-            background: #dbeafe;
-        }
-
-        /* THREE DOT MENU */
-
-        .menu-dropdown {
-            position: absolute;
-            top: 58px;
-            right: 10px;
-            width: 220px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-            padding: 7px 0;
-            display: none;
-            z-index: 300;
-            overflow: hidden;
-        }
-
-        .menu-dropdown.show {
-            display: block;
-        }
-
-        .menu-dropdown button {
-            width: 100%;
-            background: white;
-            color: #334155;
-            border: none;
-            border-radius: 0;
-            text-align: left;
-            padding: 13px 16px;
-            font-size: 14px;
-            font-weight: normal;
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            cursor: pointer;
-        }
-
-        .menu-dropdown button i {
-            width: 18px;
-            color: #2563eb;
-            text-align: center;
-        }
-
-        .menu-dropdown button:hover {
-            background: #eff6ff;
-        }
-
-        .menu-divider {
-            border-top: 1px solid #e2e8f0;
-            margin: 5px 0;
-        }
-
-        main {
-            max-width: 700px;
-            margin: 15px auto;
-            padding: 0 15px;
-        }
-
-        .search-box {
-            background: white;
-            padding: 15px;
-            border-radius: 30px;
-            border: 2px solid #e2e8f0;
-            display: flex;
-            gap: 7px;
-        }
-
-        input, textarea {
-            flex: 1;
-            min-width: 0;
-            padding: 10px;
-            border: 2px solid #e2e8f0;
-            border-radius: 15px;
-            font-size: 14px;
-            outline: none;
-            font-family: sans-serif;
-        }
-
-        input:focus, textarea:focus {
-            border-color: #2563eb;
-        }
-
-        button {
-            background: #2563eb;
-            color: white;
-            padding: 8px 15px;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #1d4ed8;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .card {
-            background: white;
-            border: 2px solid #e2e8f0;
-            padding: 10px;
-            border-radius: 15px;
-            margin-top: 15px;
-        }
-
-        .loader {
-            text-align: center;
-            margin: 20px 0;
-        }
-
-        @keyframes spin {
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .spinner {
-            border: 4px solid #e2e8f0;
-            border-top: 4px solid #2563eb;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 2s linear infinite;
-            margin: 0 auto 10px;
-        }
-
-        .modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 500;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 20px;
-            border-radius: 12px;
-            width: 100%;
-            max-width: 350px;
-        }
-
-        .result-card {
-            position: relative;
-            overflow: hidden;
-        }
-
-        .kba-watermark {
-            position: absolute;
-            top: 7px;
-            right: 10px;
-            font-size: 14px;
-            font-weight: bold;
-            color: rgba(37,99,235,0.25);
-            pointer-events: none;
-        }
-
-        .word-watermark {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%,-50%);
-            font-size: 60px;
-            font-weight: bold;
-            color: rgba(0,0,0,0.05);
-            white-space: nowrap;
-            pointer-events: none;
-            user-select: none;
-        }
-
-        /* GENERAL CONTENT PAGES */
-
-        .content-page {
-            max-width: 700px;
-            margin: 20px auto;
-            padding: 0 15px;
-        }
-
-        .page-card {
-            background: white;
-            padding: 20px;
-            border: 2px solid #e2e8f0;
-            border-radius: 15px;
-            margin-top: 15px;
-            line-height: 1.7;
-        }
-
-        .page-card h2 {
-            color: #2563eb;
-            margin-bottom: 15px;
-        }
-
-        .page-card h3 {
-            margin-top: 15px;
-            margin-bottom: 7px;
-        }
-
-        .page-card p {
-            margin-bottom: 12px;
-        }
-
-        .back-button {
-            margin-top: 15px;
-            background: #64748b;
-        }
-
-        /* SEARCH HISTORY */
-
-        .history-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            background: #f1f5f9;
-            padding: 12px;
-            border-radius: 10px;
-            margin-top: 10px;
-        }
-
-        .history-word {
-            font-weight: bold;
-            color: #1e293b;
-            word-break: break-word;
-        }
-
-        .history-date {
-            font-size: 11px;
-            color: #64748b;
-            margin-top: 4px;
-        }
-
-        .history-search-button {
-            flex-shrink: 0;
-            padding: 7px 12px;
-            font-size: 12px;
-        }
-
-        .history-actions {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 15px;
-        }
-
-        .clear-history {
-            background: #dc2626;
-            font-size: 12px;
-        }
-
-        .empty-history {
-            text-align: center;
-            color: #64748b;
-            padding: 25px 10px;
-        }
-
-        /* FEEDBACK FORM */
-
-        .feedback-form {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .feedback-form input,
-        .feedback-form textarea {
-            width: 100%;
-        }
-
-        .feedback-form textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-
-        .feedback-form button {
-            padding: 12px;
-        }
-
-        .page-icon {
-            font-size: 35px;
-            color: #2563eb;
-            margin-bottom: 12px;
-        }
-
-        @media (max-width: 400px) {
-            header h1 {
-                font-size: 18px;
-            }
-
-            .menu-dropdown {
-                width: 205px;
-            }
-        }
-
-    </style>
+@media(max-width:400px){
+ header h1{font-size:18px}
+ .menu-dropdown{width:205px}
+ .search-box{padding:10px}
+ .search-box button{padding:8px 10px}
+}
+</style>
 </head>
 
 <body>
 
-<!-- =====================================
-     HEADER
-===================================== -->
-
 <header>
+ <div class="brand-box">
+  <img src="https://arkkyban01.github.io/Arkky-Nexora-Corp/English-Khasi%20Dictionary/Golden%20Summit%20KB%20Emblem.png" alt="Logo">
+ </div>
+ <h1>Arklyn.Studio</h1>
 
-    <div class="brand-box">
-    <img
-        src="https://arkkyban01.github.io/Arkky-Nexora-Corp/English-Khasi%20Dictionary/Golden%20Summit%20KB%20Emblem.png"
-        alt="Logo">
-</div>
+ <button class="menu-button" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="false">
+  <i class="fas fa-ellipsis-v"></i>
+ </button>
 
-    <h1>Arklyn.Studio</h1>
-
-    <!-- THREE DOT MENU BUTTON -->
-
-    <button class="menu-button"
-        onclick="toggleMenu()"
-        aria-label="Open menu"
-        aria-expanded="false">
-        <i class="fas fa-ellipsis-v"></i>
-    </button>
-
-    <!-- MENU OPTIONS -->
-
-    <div id="menuDropdown" class="menu-dropdown">
-
-        <button onclick="showPage('homePage')">
-            <i class="fas fa-home"></i>
-            Home
-        </button>
-
-        <button onclick="showPage('aboutPage')">
-            <i class="fas fa-info-circle"></i>
-            About Us
-        </button>
-
-        <button onclick="showPage('contactPage')">
-            <i class="fas fa-envelope"></i>
-            Contact Us
-        </button>
-
-        <button onclick="showPage('privacyPage')">
-            <i class="fas fa-shield-alt"></i>
-            Privacy Policy
-        </button>
-
-        <button onclick="showPage('historyPage')">
-            <i class="fas fa-history"></i>
-            Search History
-        </button>
-
-        <div class="menu-divider"></div>
-
-        <button onclick="shareApp()">
-            <i class="fas fa-share-alt"></i>
-            Share App
-        </button>
-
-        <button onclick="showPage('feedbackPage')">
-            <i class="fas fa-comment-dots"></i>
-            Feedback
-        </button>
-
-    </div>
-
+ <div id="menuDropdown" class="menu-dropdown">
+  <button onclick="showPage('homePage')"><i class="fas fa-home"></i>Home</button>
+  <button onclick="showPage('aboutPage')"><i class="fas fa-info-circle"></i>About Us</button>
+  <button onclick="showPage('contactPage')"><i class="fas fa-envelope"></i>Contact Us</button>
+  <button onclick="showPage('privacyPage')"><i class="fas fa-shield-alt"></i>Privacy Policy</button>
+  <button onclick="showPage('historyPage')"><i class="fas fa-history"></i>Search History</button>
+  <div class="menu-divider"></div>
+  <button onclick="shareApp()"><i class="fas fa-share-alt"></i>Share App</button>
+  <button onclick="showPage('feedbackPage')"><i class="fas fa-comment-dots"></i>Feedback</button>
+ </div>
 </header>
 
-
-<!-- =====================================
-     HOME PAGE
-===================================== -->
-
+<!-- HOME PAGE -->
 <main id="homePage" class="page">
+ <div style="text-align:center;margin-bottom:15px;font-size:22px">
+  <h2>English sha Khasi<br>Dictionary</h2>
+ </div>
 
-    <div style="text-align:center;margin-bottom:15px;font-size:22px;">
-        <h2>English sha Khasi<br>Dictionary</h2>
-    </div>
+ <div class="search-box">
+  <input type="text" id="wordInput" placeholder="Enter a word..."
+   oninput="hideResults()" onkeydown="if(event.key==='Enter')handleSearch()">
+  <button onclick="handleSearch()">Search</button>
+ </div>
 
-    <div class="search-box">
+ <div id="searchLoader" class="loader hidden">
+  <div class="spinner"></div>
+  <p>Please wait... Searching</p>
+ </div>
 
-        <input
-            type="text"
-            id="wordInput"
-            placeholder="Enter a word..."
-            oninput="hideResults()"
-            onkeypress="if(event.key==='Enter')handleSearch()">
+ <div id="definitionBox" class="card result-card hidden">
+  <div class="kba-watermark">KBA</div>
+  <div id="wordWatermark" class="word-watermark">WORD</div>
+  <h3 id="resultHeading">Result:</h3>
+  <div id="htmlContentArea" style="margin-top:10px"></div>
 
-        <button onclick="handleSearch()">Search</button>
+  <div id="exampleArea" style="margin-top:15px;border-top:1px solid #eee;padding-top:10px">
+   <p><strong>Example:</strong></p>
+   <p id="exampleText" style="font-style:italic;color:#475569"></p>
+  </div>
 
-    </div>
-
-    <div id="searchLoader" class="loader hidden">
-        <div class="spinner"></div>
-        <p>Searching...</p>
-    </div>
-
-    <div id="definitionBox" class="card hidden result-card">
-
-        <div class="kba-watermark">KBA</div>
-
-        <div id="wordWatermark" class="word-watermark">
-            WORD
-        </div>
-
-        <h3>Result:</h3>
-
-        <div id="htmlContentArea" style="margin-top:10px;"></div>
-
-        <div style="margin-top:15px;border-top:1px solid #eee;padding-top:10px;">
-
-            <p><strong>Example:</strong></p>
-
-            <p id="exampleText"
-                style="font-style:italic;color:#475569;"></p>
-
-        </div>
-
-    </div>
-
+  <!-- Shown only when the searched word has no definition -->
+  <div id="resultAdSlot" class="result-ad-slot hidden">
+   <small>ADVERTISEMENT</small>
+   <p>An advertisement may appear here.</p>
+  </div>
+ </div>
 </main>
 
-
-<!-- =====================================
-     ABOUT US PAGE
-===================================== -->
-
+<!-- ABOUT -->
 <section id="aboutPage" class="content-page page hidden">
-
-    <div class="page-card">
-
-        <div style="text-align:center;">
-            <i class="fas fa-info-circle page-icon"></i>
-            <h2>About Us</h2>
-        </div>
-
-        <p>
-            Welcome to <strong>Arklyn.Studio</strong>.
-        </p>
-
-        <p>
-            We aim to make learning and understanding the English
-            and Khasi languages easier through our digital dictionary.
-        </p>
-
-        <p>
-            Our English sha Khasi Dictionary helps users search
-            English words and understand their Khasi meanings.
-        </p>
-
-        <h3>Our Mission</h3>
-
-        <p>
-            Our mission is to support language learning and make
-            English and Khasi vocabulary more accessible to everyone.
-        </p>
-
-        <h3>Our Vision</h3>
-
-        <p>
-            We hope to improve and expand our dictionary with
-            more useful words and learning features in the future.
-        </p>
-
-        <p>
-            <strong>Thank you for using our application!</strong>
-        </p>
-
-        <button class="back-button"
-            onclick="showPage('homePage')">
-            <i class="fas fa-arrow-left"></i> Back to Home
-        </button>
-
-    </div>
-
+ <div class="page-card">
+  <div style="text-align:center">
+   <i class="fas fa-info-circle page-icon"></i>
+   <h2>About Us</h2>
+  </div>
+  <p>Welcome to <strong>Arklyn.Studio</strong>.</p>
+  <p>We aim to make learning and understanding the English and Khasi languages easier through our digital dictionary.</p>
+  <p>Our English sha Khasi Dictionary helps users search English words and understand their Khasi meanings.</p>
+  <h3>Our Mission</h3>
+  <p>Our mission is to support language learning and make English and Khasi vocabulary more accessible to everyone.</p>
+  <h3>Our Vision</h3>
+  <p>We hope to improve and expand our dictionary with more useful words and learning features in the future.</p>
+  <p><strong>Thank you for using our application!</strong></p>
+  <button class="back-button" onclick="showPage('homePage')"><i class="fas fa-arrow-left"></i> Back to Home</button>
+ </div>
 </section>
 
-
-<!-- =====================================
-     CONTACT US PAGE
-===================================== -->
-
+<!-- CONTACT -->
 <section id="contactPage" class="content-page page hidden">
-
-    <div class="page-card">
-
-        <div style="text-align:center;">
-            <i class="fas fa-envelope page-icon"></i>
-            <h2>Contact Us</h2>
-        </div>
-
-        <p>
-            Have questions, suggestions or need help?
-            You can contact our team through email.
-        </p>
-
-        <h3>Contact Information</h3>
-
-        <p>
-            <strong>Company:</strong> Arklyn.Studio
-        </p>
-
-        <p>
-            <strong>Email:</strong>
-            your-email@gmail.com
-        </p>
-
-        <button onclick="contactUs()">
-            <i class="fas fa-paper-plane"></i>
-            Send Email
-        </button>
-
-        <br>
-
-        <button class="back-button"
-            onclick="showPage('homePage')">
-            <i class="fas fa-arrow-left"></i> Back to Home
-        </button>
-
-    </div>
-
+ <div class="page-card">
+  <div style="text-align:center">
+   <i class="fas fa-envelope page-icon"></i>
+   <h2>Contact Us</h2>
+  </div>
+  <p>Have questions, suggestions or need help? You can contact our team through email.</p>
+  <h3>Contact Information</h3>
+  <p><strong>Company:</strong> Arklyn.Studio</p>
+  <p><strong>Email:</strong> your-email@gmail.com</p>
+  <button onclick="contactUs()"><i class="fas fa-paper-plane"></i> Send Email</button>
+  <br>
+  <button class="back-button" onclick="showPage('homePage')"><i class="fas fa-arrow-left"></i> Back to Home</button>
+ </div>
 </section>
 
-
-<!-- =====================================
-     PRIVACY POLICY PAGE
-===================================== -->
-
+<!-- PRIVACY -->
 <section id="privacyPage" class="content-page page hidden">
-
-    <div class="page-card">
-
-        <div style="text-align:center;">
-            <i class="fas fa-shield-alt page-icon"></i>
-            <h2>Privacy Policy</h2>
-        </div>
-
-        <p>
-            <strong>Arklyn.Studio</strong> respects your privacy.
-            This Privacy Policy explains how information is handled
-            when you use our English sha Khasi Dictionary.
-        </p>
-
-        <h3>1. Dictionary Searches</h3>
-
-        <p>
-            Dictionary searches are processed using the local
-            dictionary database included in the application.
-        </p>
-
-        <h3>2. Search History</h3>
-
-        <p>
-            Your search history is stored locally in your browser's
-            local storage on your device. You can clear your
-            search history from the Search History page.
-        </p>
-
-        <h3>3. Cookies and Local Storage</h3>
-
-        <p>
-            The application may use browser local storage to
-            remember certain information and application settings.
-        </p>
-
-        <h3>4. Advertisements</h3>
-
-        <p>
-            This application may display advertisements provided
-            by third-party advertising services, including Google AdMob.
-            These services may use information according to their
-            own privacy policies.
-        </p>
-
-        <h3>5. Sharing</h3>
-
-        <p>
-            When you use the Share App feature, you choose how
-            to share the application information using your device's
-            available sharing options.
-        </p>
-
-        <h3>6. Contact</h3>
-
-        <p>
-            If you have questions about this Privacy Policy,
-            please contact Arklyn.Studio through the Contact Us page.
-        </p>
-
-        <h3>7. Policy Updates</h3>
-
-        <p>
-            We may update this Privacy Policy when necessary.
-        </p>
-
-        <p>
-            <strong>Last Updated:</strong> December 2026
-        </p>
-
-        <button class="back-button"
-            onclick="showPage('homePage')">
-            <i class="fas fa-arrow-left"></i> Back to Home
-        </button>
-
-    </div>
-
+ <div class="page-card">
+  <div style="text-align:center">
+   <i class="fas fa-shield-alt page-icon"></i>
+   <h2>Privacy Policy</h2>
+  </div>
+  <p><strong>Arklyn.Studio</strong> respects your privacy. This Privacy Policy explains how information is handled when you use our English sha Khasi Dictionary.</p>
+  <h3>1. Dictionary Searches</h3>
+  <p>Dictionary searches are processed using the dictionary database included in the application.</p>
+  <h3>2. Search History</h3>
+  <p>Your search history is stored locally in your browser's local storage on your device. You can clear your search history from the Search History page.</p>
+  <h3>3. Cookies and Local Storage</h3>
+  <p>The application may use browser local storage to remember certain information and application settings.</p>
+  <h3>4. Advertisements</h3>
+  <p>This application may display advertisements provided by third-party advertising services, including Google AdMob. These services may use information according to their own privacy policies.</p>
+  <h3>5. Sharing</h3>
+  <p>When you use the Share App feature, you choose how to share the application information using your device's available sharing options.</p>
+  <h3>6. Contact</h3>
+  <p>If you have questions about this Privacy Policy, please contact Arklyn.Studio through the Contact Us page.</p>
+  <h3>7. Policy Updates</h3>
+  <p>We may update this Privacy Policy when necessary.</p>
+  <p><strong>Last Updated:</strong> December 2026</p>
+  <button class="back-button" onclick="showPage('homePage')"><i class="fas fa-arrow-left"></i> Back to Home</button>
+ </div>
 </section>
 
-
-<!-- =====================================
-     SEARCH HISTORY PAGE
-===================================== -->
-
+<!-- HISTORY -->
 <section id="historyPage" class="content-page page hidden">
-
-    <div class="page-card">
-
-        <div style="text-align:center;">
-            <i class="fas fa-history page-icon"></i>
-            <h2>Search History</h2>
-        </div>
-
-        <p>
-            Your previously searched words are saved on this device.
-        </p>
-
-        <div class="history-actions">
-
-            <strong id="historyCount">0 searches</strong>
-
-            <button class="clear-history"
-                onclick="clearHistory()">
-                <i class="fas fa-trash"></i>
-                Clear History
-            </button>
-
-        </div>
-
-        <div id="historyList"></div>
-
-        <button class="back-button"
-            onclick="showPage('homePage')">
-            <i class="fas fa-arrow-left"></i> Back to Home
-        </button>
-
-    </div>
-
+ <div class="page-card">
+  <div style="text-align:center">
+   <i class="fas fa-history page-icon"></i>
+   <h2>Search History</h2>
+  </div>
+  <p>Your previously searched words are saved on this device.</p>
+  <div class="history-actions">
+   <button class="clear-history" onclick="clearHistory()"><i class="fas fa-trash"></i> Clear History</button>
+  </div>
+  <div id="historyList"></div>
+  <button class="back-button" onclick="showPage('homePage')"><i class="fas fa-arrow-left"></i> Back to Home</button>
+ </div>
 </section>
 
-
-<!-- =====================================
-     FEEDBACK PAGE
-===================================== -->
-
+<!-- FEEDBACK -->
 <section id="feedbackPage" class="content-page page hidden">
-
-    <div class="page-card">
-
-        <div style="text-align:center;">
-            <i class="fas fa-comment-dots page-icon"></i>
-            <h2>Send Feedback</h2>
-        </div>
-
-        <p>
-            We would love to hear from you!
-            Share your suggestions, report problems or tell us
-            how we can improve our dictionary.
-        </p>
-
-        <form class="feedback-form" onsubmit="sendFeedback(event)">
-
-            <input
-                type="text"
-                id="feedbackName"
-                placeholder="Your name (optional)">
-
-            <input
-                type="email"
-                id="feedbackEmail"
-                placeholder="Your email (optional)">
-
-            <textarea
-                id="feedbackMessage"
-                placeholder="Write your feedback here..."
-                required></textarea>
-
-            <button type="submit">
-                <i class="fas fa-paper-plane"></i>
-                Submit Feedback
-            </button>
-
-        </form>
-
-        <button class="back-button"
-            onclick="showPage('homePage')">
-            <i class="fas fa-arrow-left"></i> Back to Home
-        </button>
-
-    </div>
-
+ <div class="page-card">
+  <div style="text-align:center">
+   <i class="fas fa-comment-dots page-icon"></i>
+   <h2>Send Feedback</h2>
+  </div>
+  <p>We would love to hear from you! Share your suggestions, report problems or tell us how we can improve our dictionary.</p>
+  <form class="feedback-form" onsubmit="sendFeedback(event)">
+   <input type="text" id="feedbackName" placeholder="Your name (optional)">
+   <input type="email" id="feedbackEmail" placeholder="Your email (optional)">
+   <textarea id="feedbackMessage" placeholder="Write your feedback here..." required></textarea>
+   <button type="submit"><i class="fas fa-paper-plane"></i> Submit Feedback</button>
+  </form>
+  <button class="back-button" onclick="showPage('homePage')"><i class="fas fa-arrow-left"></i> Back to Home</button>
+ </div>
 </section>
-
-
-<!-- =====================================
-     POPUP MODAL
-===================================== -->
-
-<!-- REWARDED INTERSTITIAL INTRO SCREEN -->
-
-<div id="rewardIntroModal" class="modal hidden">
-
-    <div class="modal-content" style="text-align:center;">
-
-        <i class="fas fa-gift"
-           style="font-size:45px;color:#2563eb;margin-bottom:15px;">
-        </i>
-
-        <h3>Dictionary Reward</h3>
-
-        <p style="margin:15px 0;line-height:1.6;">
-    Watch a short advertisement to earn
-    5 coins.
-</p>
-
-        <p style="font-size:12px;color:#64748b;margin-bottom:18px;">
-            You can choose to continue or skip this advertisement.
-            Reward points have no cash value.
-        </p>
-
-        <button onclick="startRewardedInterstitial()"
-                style="width:100%;margin-bottom:10px;">
-            Continue
-        </button>
-
-        <button onclick="skipRewardedInterstitial()"
-                style="width:100%;background:#64748b;">
-            Skip
-        </button>
-
-    </div>
-
-</div>
-
-<div id="popupModal" class="modal hidden">
-
-    <div class="modal-content">
-
-        <h4 id="popupTitle">Notice:</h4>
-
-        <p id="popupMessage" style="margin:10px 0;"></p>
-
-        <div id="popupActions" style="text-align:right;"></div>
-
-    </div>
-
-</div>
-
 
 <script>
-
 // =====================================
 // DICTIONARY DATABASE
+// Add your other dictionary words here.
 // =====================================
 
 const localDictionary = {
+ "a": `<strong><u>Khasi word:</u></strong><br><br>
+       <em><p><b><i>Noun:</i></b></p>
+       <p>=> U; Ka; Uwei; Kawei; Shi.
+       U dak pule alphabet u ba nyngkong napdeng ki alphabet phareng.</p></em>`,
 
-    "a": `<strong><u>Khasi word:</u></strong><br><br>
-          <em><p><b><i>Noun:</i></p>
-          <p>=> U; Ka; Uwei; Kawei; Shi.
-          U dak pule alphabet u ba nyngkong napdeng ki alphabet phareng.</p></em>`,
+ "aardvark": `<strong><u>Khasi word:</u></strong><br><br>
+       <em><p><b><i>Noun:</i></b></p>
+       <p>=> U kynja mrad uba bam dkhiew.</p></em>`,
 
-    "aardvark": `<strong><u>Khasi word:</u></strong><br><br>
-          <em><p><b><i>Noun:</i></p>
-          <p>=> U kynja mrad uba bam dkhiew.</p></em>`,
-
-    "aback": `<strong><u>Khasi word:</u></strong><br><br>
-          <em><p><b><i>Adverb:</i></p>
-          <p>=> Kyndit; Kyndit kynsan; Shadien.</p></em>`
+ "aback": `<strong><u>Khasi word:</u></strong><br><br>
+       <em><p><b><i>Adverb:</i></b></p>
+       <p>=> Kyndit; Kyndit kynsan; Shadien.</p></em>`
 };
-
 
 const secondaryExampleDatabase = {
-    "a": "I saw a bird.",
-    "c": "U dak ba lai na pdeng ki alphabet."
+ "a": "I saw a bird.",
+ "c": "U dak ba lai na pdeng ki alphabet."
 };
 
-
 // =====================================
-// INTERSTITIAL AD SCHEDULE
-// =====================================
-
-// =====================================
-// AD SCHEDULE
+// SEARCH COUNT
+// Resets to zero whenever the page/app
+// is opened again. History is separate.
 // =====================================
 
-// INTERSTITIAL SEARCH NUMBERS
+let searchCount = 0;
+let isSearching = false;
 
-const interstitialSearches = [
-    1, 5, 10, 20, 25, 35, 40,
-    50, 55, 65, 70, 80, 85, 95, 100
+const interstitialMilestones = [
+  1, 5, 10, 20, 25, 35, 40, 50,
+  55, 65, 70, 80, 85, 95, 100
 ];
-
-// REWARDED INTERSTITIAL SEARCH NUMBERS
-
-const rewardedInterstitialSearches = [
-    15, 30, 45, 60, 75, 90, 105
-];
-
-// SAVE SEARCH COUNT
-
-let searchCount = Number(
-    localStorage.getItem("arklynSearchCount") || 0
-);
 
 function shouldShowInterstitial(count) {
-    return interstitialSearches.includes(count);
+ return interstitialMilestones.includes(count);
 }
-
-function shouldShowRewardedInterstitial(count) {
-    return rewardedInterstitialSearches.includes(count);
-}
-
 
 // =====================================
 // OTHER VARIABLES
 // =====================================
 
-let isSearching = false;
-
 const cardThemes = [
-    "#dbeafe",
-    "#dcfce7",
-    "#fef3c7",
-    "#fee2e2",
-    "#ede9fe",
-    "#fce7f3",
-    "#cffafe",
-    "#f3f4f6"
+ "#dbeafe","#dcfce7","#fef3c7","#fee2e2",
+ "#ede9fe","#fce7f3","#cffafe","#f3f4f6"
 ];
 
-
 // =====================================
-// THREE DOT MENU
+// MENU
 // =====================================
 
 function toggleMenu() {
-
-    const menu = document.getElementById("menuDropdown");
-    const button = document.querySelector(".menu-button");
-
-    menu.classList.toggle("show");
-
-    button.setAttribute(
-        "aria-expanded",
-        menu.classList.contains("show") ? "true" : "false"
-    );
+ const menu = document.getElementById("menuDropdown");
+ const button = document.querySelector(".menu-button");
+ menu.classList.toggle("show");
+ button.setAttribute("aria-expanded", menu.classList.contains("show") ? "true" : "false");
 }
 
-
-// Close menu when clicking outside
-
 document.addEventListener("click", function(event) {
+ const menu = document.getElementById("menuDropdown");
+ const button = document.querySelector(".menu-button");
 
-    const menu = document.getElementById("menuDropdown");
-    const button = document.querySelector(".menu-button");
-
-    if (!menu.contains(event.target) &&
-        !button.contains(event.target)) {
-
-        menu.classList.remove("show");
-
-        button.setAttribute("aria-expanded", "false");
-    }
-
+ if (!menu.contains(event.target) && !button.contains(event.target)) {
+  menu.classList.remove("show");
+  button.setAttribute("aria-expanded", "false");
+ }
 });
-
 
 // =====================================
 // PAGE NAVIGATION
 // =====================================
 
-function showPage(pageId) {
-
-    // Close three dot menu
-
-    document.getElementById("menuDropdown")
-        .classList.remove("show");
-
-    document.querySelector(".menu-button")
-        .setAttribute("aria-expanded", "false");
-
-    // Hide all pages
-
-    const pages = document.querySelectorAll(".page");
-
-    pages.forEach(function(page) {
-        page.classList.add("hidden");
-    });
-
-    // Display selected page
-
-    document.getElementById(pageId)
-        .classList.remove("hidden");
-
-    // Refresh history whenever opened
-
-    if (pageId === "historyPage") {
-        displayHistory();
-    }
-
-    // Return to top
-
-    window.scrollTo(0, 0);
+function closeMenu() {
+ document.getElementById("menuDropdown").classList.remove("show");
+ document.querySelector(".menu-button").setAttribute("aria-expanded","false");
 }
 
+function showPage(pageId) {
+ closeMenu();
+
+ document.querySelectorAll(".page").forEach(function(page) {
+  page.classList.add("hidden");
+ });
+
+ const selectedPage = document.getElementById(pageId);
+ if (selectedPage) selectedPage.classList.remove("hidden");
+
+ if (pageId === "historyPage") displayHistory();
+
+ window.scrollTo(0,0);
+}
 
 // =====================================
-// HIDE PREVIOUS RESULTS
+// RESULT AD VISIBILITY
 // =====================================
+
+function showResultAd() {
+ const slot = document.getElementById("resultAdSlot");
+ slot.classList.remove("hidden");
+
+ // Requires this method to be implemented
+ // in your Android JavaScript bridge.
+ try {
+  if (typeof Android !== "undefined" &&
+      typeof Android.showResultBanner === "function") {
+   Android.showResultBanner();
+  }
+ } catch(error) {
+  console.log("Result banner error:",error);
+ }
+}
+
+function hideResultAd() {
+ document.getElementById("resultAdSlot").classList.add("hidden");
+
+ // Requires this method to be implemented
+ // in your Android JavaScript bridge.
+ try {
+  if (typeof Android !== "undefined" &&
+      typeof Android.hideResultBanner === "function") {
+   Android.hideResultBanner();
+  }
+ } catch(error) {
+  console.log("Hide result banner error:",error);
+ }
+}
 
 function hideResults() {
-
-    document.getElementById("definitionBox")
-        .classList.add("hidden");
+ document.getElementById("definitionBox").classList.add("hidden");
+ hideResultAd();
 }
 
-
 // =====================================
-// SEARCH HISTORY STORAGE
+// SEARCH HISTORY
+// History remains saved when app closes.
 // =====================================
 
 function getSearchHistory() {
-
-    try {
-
-        const history = JSON.parse(
-            localStorage.getItem("arklynSearchHistory") || "[]"
-        );
-
-        return Array.isArray(history) ? history : [];
-
-    } catch (error) {
-
-        console.error("History reading error:", error);
-
-        return [];
-    }
+ try {
+  const history = JSON.parse(localStorage.getItem("arklynSearchHistory") || "[]");
+  return Array.isArray(history) ? history : [];
+ } catch(error) {
+  console.error("History reading error:",error);
+  return [];
+ }
 }
-
-
-// Save searched word
 
 function saveSearchHistory(word) {
+ try {
+  let history = getSearchHistory();
 
-    try {
+  history.unshift({
+   word: word,
+   date: new Date().toISOString()
+  });
 
-        let history = getSearchHistory();
+  history = history.slice(0,100);
 
-        history.unshift({
-            word: word,
-            date: new Date().toISOString()
-        });
-
-        // Keep the latest 100 searches
-
-        history = history.slice(0, 100);
-
-        localStorage.setItem(
-            "arklynSearchHistory",
-            JSON.stringify(history)
-        );
-
-    } catch (error) {
-
-        console.error("History saving error:", error);
-    }
+  localStorage.setItem("arklynSearchHistory",JSON.stringify(history));
+ } catch(error) {
+  console.error("History saving error:",error);
+ }
 }
-
-
-// =====================================
-// DISPLAY SEARCH HISTORY
-// =====================================
 
 function displayHistory() {
+ const history = getSearchHistory();
+ const historyList = document.getElementById("historyList");
+ historyList.innerHTML = "";
 
-    const history = getSearchHistory();
+ if (history.length === 0) {
+  historyList.innerHTML = `
+   <div class="empty-history">
+    <i class="fas fa-history" style="font-size:35px;margin-bottom:12px"></i>
+    <p>No search history yet.</p>
+    <p>Start searching words to see them here.</p>
+   </div>`;
+  return;
+ }
 
-    const historyList = document.getElementById("historyList");
+ history.forEach(function(item) {
+  if (!item || !item.word) return;
 
-    const historyCount = document.getElementById("historyCount");
+  const historyItem = document.createElement("div");
+  historyItem.className = "history-item";
 
-    historyList.innerHTML = "";
+  const details = document.createElement("div");
+  details.style.flex = "1";
+  details.style.minWidth = "0";
 
-    historyCount.innerText =
-        history.length + (history.length === 1 ? " search" : " searches");
+  const word = document.createElement("div");
+  word.className = "history-word";
+  word.textContent = item.word;
 
-    if (history.length === 0) {
+  const date = document.createElement("div");
+  date.className = "history-date";
 
-        historyList.innerHTML = `
-            <div class="empty-history">
-                <i class="fas fa-history"
-                   style="font-size:35px;margin-bottom:12px;"></i>
+  const parsedDate = new Date(item.date);
+  date.textContent = isNaN(parsedDate.getTime()) ? "" : parsedDate.toLocaleString();
 
-                <p>No search history yet.</p>
+  details.appendChild(word);
+  details.appendChild(date);
 
-                <p>Start searching words to see them here.</p>
-            </div>
-        `;
+  const searchButton = document.createElement("button");
+  searchButton.className = "history-search-button";
+  searchButton.innerHTML = '<i class="fas fa-search"></i> Open';
 
-        return;
-    }
+  searchButton.addEventListener("click",function() {
+   document.getElementById("wordInput").value = item.word;
+   showPage("homePage");
 
-    history.forEach(function(item) {
+   // Opening an old history item does not increase
+   // the current session's new-search count.
+   displayWord(item.word.toLowerCase());
+  });
 
-        const historyItem = document.createElement("div");
-
-        historyItem.className = "history-item";
-
-        const details = document.createElement("div");
-
-        details.style.flex = "1";
-        details.style.minWidth = "0";
-
-        const word = document.createElement("div");
-
-        word.className = "history-word";
-        word.textContent = item.word;
-
-        const date = document.createElement("div");
-
-        date.className = "history-date";
-
-        const parsedDate = new Date(item.date);
-
-        date.textContent = isNaN(parsedDate.getTime())
-            ? ""
-            : parsedDate.toLocaleString();
-
-        details.appendChild(word);
-        details.appendChild(date);
-
-        const searchButton = document.createElement("button");
-
-        searchButton.className = "history-search-button";
-        searchButton.innerHTML = '<i class="fas fa-search"></i> Search';
-
-        searchButton.addEventListener("click", function() {
-
-            document.getElementById("wordInput").value = item.word;
-
-            showPage("homePage");
-
-            handleSearch();
-
-        });
-
-        historyItem.appendChild(details);
-        historyItem.appendChild(searchButton);
-
-        historyList.appendChild(historyItem);
-
-    });
-
+  historyItem.appendChild(details);
+  historyItem.appendChild(searchButton);
+  historyList.appendChild(historyItem);
+ });
 }
-
-
-// =====================================
-// CLEAR SEARCH HISTORY
-// =====================================
 
 function clearHistory() {
+ const history = getSearchHistory();
 
-    const history = getSearchHistory();
+ if (history.length === 0) {
+  alert("Your search history is already empty.");
+  return;
+ }
 
-    if (history.length === 0) {
-
-        alert("Your search history is already empty.");
-
-        return;
-    }
-
-    const confirmation = confirm(
-        "Are you sure you want to delete all search history?"
-    );
-
-    if (confirmation) {
-
-        localStorage.removeItem("arklynSearchHistory");
-
-        displayHistory();
-
-        alert("Search history cleared successfully!");
-    }
+ if (confirm("Are you sure you want to delete all search history?")) {
+  localStorage.removeItem("arklynSearchHistory");
+  displayHistory();
+  alert("Search history cleared successfully!");
+ }
 }
 
-
 // =====================================
-// SEARCH FUNCTION
+// SEARCH
 // =====================================
 
 function handleSearch() {
+ if (isSearching) return;
 
-    if (isSearching) return;
+ const word = document.getElementById("wordInput").value.trim().toLowerCase();
 
-    const word = document.getElementById("wordInput")
-        .value.trim().toLowerCase();
+ if (!word) {
+  alert("Sngewbha thoh ka kyntien.");
+  return;
+ }
 
-    if (!word) {
-
-        alert("Sngewbha thoh ka kyntien.");
-
-        return;
-    }
-
-    executeSearch(word);
+ executeSearch(word);
 }
-
-
-// =====================================
-// EXECUTE SEARCH AND TRIGGER ADS
-// =====================================
-
-
 
 function executeSearch(word) {
+ if (isSearching) return;
 
-    if (isSearching) return;
+ isSearching = true;
 
-    isSearching = true;
+ // Increase this session's search count.
+ // It starts at zero every time the app opens.
+ searchCount++;
 
-    // Increase search count
-    searchCount++;
+ const currentSearch = searchCount;
 
-    const currentSearch = searchCount;
+ // Save every searched word to permanent local history.
+ saveSearchHistory(word);
 
-    // Save search count
-    localStorage.setItem(
-        "arklynSearchCount",
-        String(searchCount)
-    );
+ // Hide old result and show the five-second loader.
+ document.getElementById("definitionBox").classList.add("hidden");
+ document.getElementById("searchLoader").classList.remove("hidden");
 
-    // Save history
-    saveSearchHistory(word);
+ // Request the scheduled interstitial.
+ // The native Android side decides whether an ad is loaded.
+ if (shouldShowInterstitial(currentSearch)) {
+  requestInterstitialAd();
+ }
 
-    // Display result
-    continueSearch(word);
-
-    // Trigger ads after search
-    setTimeout(function() {
-
-        // REWARDED ADS
-        if (shouldShowRewardedInterstitial(currentSearch)) {
-
-            showRewardIntro();
-
-        }
-
-        // INTERSTITIAL ADS
-        else if (shouldShowInterstitial(currentSearch)) {
-
-            if (
-                typeof Android !== "undefined" &&
-                typeof Android.showInterstitial === "function"
-            ) {
-
-                Android.showInterstitial();
-
-                console.log(
-                    "Interstitial requested:",
-                    currentSearch
-                );
-
-            } else {
-
-                console.error(
-                    "Android interstitial bridge unavailable."
-                );
-            }
-        }
-
-    }, 500);
+ // Wait five seconds before displaying the result.
+ setTimeout(function() {
+  document.getElementById("searchLoader").classList.add("hidden");
+  displayWord(word);
+  isSearching = false;
+ },5000);
 }
 
-
 // =====================================
-// DISPLAY SEARCH RESULTS
+// SHOW DICTIONARY RESULT
 // =====================================
 
-function continueSearch(word) {
+function displayWord(word) {
+ const defBox = document.getElementById("definitionBox");
+ const content = document.getElementById("htmlContentArea");
+ const exampleText = document.getElementById("exampleText");
+ const exampleArea = document.getElementById("exampleArea");
+ const resultHeading = document.getElementById("resultHeading");
 
-    const loader = document.getElementById("searchLoader");
+ const definition = localDictionary[word];
+ const example = secondaryExampleDatabase[word];
 
-    const defBox = document.getElementById("definitionBox");
+ document.getElementById("wordWatermark").textContent = word.toUpperCase();
 
-    loader.classList.remove("hidden");
+ const randomColor = cardThemes[Math.floor(Math.random() * cardThemes.length)];
+ defBox.style.backgroundColor = randomColor;
 
-    defBox.classList.add("hidden");
+ if (definition) {
+  // A valid dictionary result is available.
+  content.innerHTML = definition;
+  resultHeading.textContent = "Result:";
+  exampleText.textContent = example || "Khlem don Nongmuna.";
+  exampleArea.classList.remove("hidden");
 
-    setTimeout(function() {
+  // Hide the result advertisement when a result appears.
+  hideResultAd();
+ } else {
+  // No dictionary definition was found.
+  content.textContent = "Khlem ïoh jingbatai.";
+  resultHeading.textContent = "Word not found";
+  exampleArea.classList.add("hidden");
 
-        const definition =
-            localDictionary[word] || "Khlem ïoh jingbatai.";
+  // Show the ad area when no result is available.
+  showResultAd();
+ }
 
-        const example =
-            secondaryExampleDatabase[word] || "Khlem don Nongmuna.";
-
-        loader.classList.add("hidden");
-
-        document.getElementById("htmlContentArea").innerHTML =
-            definition;
-
-        document.getElementById("exampleText").innerText =
-            example;
-
-        const randomColor =
-            cardThemes[Math.floor(Math.random() * cardThemes.length)];
-
-        defBox.style.backgroundColor = randomColor;
-
-        document.getElementById("wordWatermark").innerText =
-            word.toUpperCase();
-
-        defBox.classList.remove("hidden");
-
-        isSearching = false;
-
-    }, 150);
+ defBox.classList.remove("hidden");
 }
 
+// =====================================
+// INTERSTITIAL AD BRIDGE
+// =====================================
+
+function requestInterstitialAd() {
+ try {
+  if (typeof Android !== "undefined" &&
+      typeof Android.showInterstitial === "function") {
+   Android.showInterstitial();
+   console.log("Interstitial ad requested.");
+  } else {
+   console.log("Android interstitial bridge unavailable.");
+  }
+ } catch(error) {
+  console.error("Interstitial ad error:",error);
+ }
+}
 
 // =====================================
 // SHARE APP
 // =====================================
 
-// =====================================
-// REWARDED INTERSTITIAL MANAGER
-// =====================================
-
-let rewardedAdPending = false;
-
-let rewardAlreadyEarned = false;
-
-
-// SHOW INTRODUCTION SCREEN AUTOMATICALLY
-
-function showRewardIntro() {
-
-    document.getElementById("rewardIntroModal")
-        .classList.remove("hidden");
-
-}
-
-
-// USER CHOOSES CONTINUE
-
-function startRewardedInterstitial() {
-
-    if (rewardedAdPending) return;
-
-    rewardedAdPending = true;
-
-    rewardAlreadyEarned = false;
-
-    document.getElementById("rewardIntroModal")
-        .classList.add("hidden");
-
-    if (typeof Android !== "undefined") {
-
-        try {
-
-            Android.showRewarded();
-
-        } catch(error) {
-
-            console.error(
-                "Rewarded interstitial error:",
-                error
-            );
-
-            onRewardedInterstitialUnavailable();
-
-        }
-
-    } else {
-
-        onRewardedInterstitialUnavailable();
-
-    }
-
-}
-
-
-// USER CHOOSES SKIP
-
-function skipRewardedInterstitial() {
-
-    document.getElementById("rewardIntroModal")
-        .classList.add("hidden");
-
-    rewardedAdPending = false;
-
-}
-
-
-// GOOGLE ADMOB CONFIRMS REWARD
-
-function onRewardEarned(amount, rewardType) {
-
-    if (rewardAlreadyEarned) return;
-
-    rewardAlreadyEarned = true;
-
-    rewardedAdPending = false;
-
-    amount = Number(amount) || 5;
-
-    // SAVE IN-APP REWARD POINTS
-
-    let points = Number(
-        localStorage.getItem("arklynRewardPoints") || 0
-    );
-
-    points += amount;
-
-    localStorage.setItem(
-        "arklynRewardPoints",
-        points
-    );
-
-    alert(
-        "Congratulations!\n\n" +
-        "You earned " + amount +
-        " reward point(s).\n\n" +
-        "Total points: " + points
-    );
-
-}
-
-
-// AD NOT AVAILABLE
-
-function onRewardedInterstitialUnavailable() {
-
-    rewardedAdPending = false;
-
-    document.getElementById("rewardIntroModal")
-        .classList.add("hidden");
-
-    alert(
-        "Rewarded advertisement is currently unavailable. " +
-        "Please try again later."
-    );
-
-}
-
-
-// AD CLOSED WITHOUT EARNING REWARD
-
-function onRewardedInterstitialClosed() {
-
-    rewardedAdPending = false;
-
-}
-
 function shareApp() {
+ closeMenu();
 
-    // Close menu
+ const shareText =
+  "📚 KB's Dictionary English sha Khasi\n\n" +
+  "Learn Khasi and English easily!\n\n" +
+  "Download the app from our official download page.";
 
-    document.getElementById("menuDropdown")
-        .classList.remove("show");
-
-    document.querySelector(".menu-button")
-        .setAttribute("aria-expanded", "false");
-
-    const shareText =
-        "📚 KB's Dictionary English sha Khasi\n\n" +
-        "Learn Khasi and English easily!\n\n" +
-        "Download the app from our official download page.";
-
-    if (navigator.share) {
-
-        navigator.share({
-
-            title: "KB's Dictionary",
-
-            text: shareText
-
-        }).catch(function(error) {
-
-            console.log("Share cancelled:", error);
-
-        });
-
-    } else {
-
-        if (navigator.clipboard &&
-            navigator.clipboard.writeText) {
-
-            navigator.clipboard.writeText(shareText)
-
-                .then(function() {
-
-                    alert("Share message copied!");
-
-                })
-
-                .catch(function() {
-
-                    alert(shareText);
-
-                });
-
-        } else {
-
-            alert(shareText);
-        }
-    }
+ if (navigator.share) {
+  navigator.share({
+   title:"KB's Dictionary",
+   text:shareText
+  }).catch(function(error) {
+   console.log("Share cancelled:",error);
+  });
+ } else if (navigator.clipboard && navigator.clipboard.writeText) {
+  navigator.clipboard.writeText(shareText)
+   .then(function() {
+    alert("Share message copied!");
+   })
+   .catch(function() {
+    alert(shareText);
+   });
+ } else {
+  alert(shareText);
+ }
 }
-
 
 // =====================================
 // CONTACT US
 // =====================================
 
 function contactUs() {
-
-    window.location.href =
-        "mailto:your-email@gmail.com?subject=Contact%20Arklyn.Studio";
+ window.location.href =
+  "mailto:your-email@gmail.com?subject=Contact%20Arklyn.Studio";
 }
-
 
 // =====================================
 // SEND FEEDBACK
 // =====================================
 
 function sendFeedback(event) {
+ event.preventDefault();
 
-    event.preventDefault();
+ const name = document.getElementById("feedbackName").value.trim();
+ const email = document.getElementById("feedbackEmail").value.trim();
+ const message = document.getElementById("feedbackMessage").value.trim();
 
-    const name = document.getElementById("feedbackName")
-        .value.trim();
+ if (!message) {
+  alert("Please write your feedback first.");
+  return;
+ }
 
-    const email = document.getElementById("feedbackEmail")
-        .value.trim();
+ const subject = encodeURIComponent("Feedback - English sha Khasi Dictionary");
 
-    const message = document.getElementById("feedbackMessage")
-        .value.trim();
+ const body = encodeURIComponent(
+  "Name: " + (name || "Not provided") + "\n" +
+  "Email: " + (email || "Not provided") + "\n\n" +
+  "Feedback:\n" + message
+ );
 
-    if (!message) {
-
-        alert("Please write your feedback first.");
-
-        return;
-    }
-
-    const subject = encodeURIComponent(
-        "Feedback - English sha Khasi Dictionary"
-    );
-
-    const body = encodeURIComponent(
-        "Name: " + (name || "Not provided") + "\n" +
-        "Email: " + (email || "Not provided") + "\n\n" +
-        "Feedback:\n" + message
-    );
-
-    const emailLink =
-        "mailto:your-email@gmail.com?subject=" +
-        subject + "&body=" + body;
-
-    window.location.href = emailLink;
-
+ window.location.href =
+  "mailto:your-email@gmail.com?subject=" + subject + "&body=" + body;
 }
-
 
 // =====================================
 // INTERNET STATUS
 // =====================================
 
-window.addEventListener("online", function() {
-
-    console.log("Internet connected");
-
+window.addEventListener("online",function() {
+ console.log("Internet connected");
 });
 
-window.addEventListener("offline", function() {
-
-    console.log("Internet disconnected");
-
+window.addEventListener("offline",function() {
+ console.log("Internet disconnected");
 });
 
+// =====================================
+// APP STARTUP
+// =====================================
+
+// Each fresh page load starts a new search session.
+// Search history is not cleared.
+window.addEventListener("load",function() {
+ searchCount = 0;
+ hideResultAd();
+});
 </script>
 
 </body>

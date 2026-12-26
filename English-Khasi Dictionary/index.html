@@ -559,7 +559,11 @@ input:focus, textarea:focus {
         <i class="fas fa-trash"></i> Clear History
       </button>
     </div>
-
+     <div id="clearConfirmBox" class="hidden" style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px;margin-bottom:12px;">
+  <p style="margin-bottom:10px;color:#991b1b;">Delete all saved search history?</p>
+  <button type="button" onclick="confirmClearHistoryNow()" style="background:#dc2626;margin-right:8px;">Yes, Delete</button>
+  <button type="button" onclick="cancelClearHistory()" style="background:#64748b;">Cancel</button>
+</div>
     <div id="historyList"></div>
 
     <button class="back-button" onclick="showPage('homePage')">
@@ -1017,19 +1021,35 @@ function clearHistory() {
     return;
   }
 
-  const confirmed = confirm(
-    "To clear your search history, you must watch an advertisement. Continue?"
-  );
-  if (!confirmed) return;
+  const box = document.getElementById("clearConfirmBox");
+  if (box) {
+    box.classList.remove("hidden");
+  } else {
+    confirmClearHistoryNow();
+  }
+}
+
+function cancelClearHistory() {
+  const box = document.getElementById("clearConfirmBox");
+  if (box) box.classList.add("hidden");
+}
+
+function confirmClearHistoryNow() {
+  const box = document.getElementById("clearConfirmBox");
+  if (box) box.classList.add("hidden");
 
   const hasBridge =
     typeof Android !== "undefined" &&
     typeof Android.showInterstitialWithCallback === "function";
 
-  if (!hasBridge) {
+  const finishClear = function() {
     localStorage.removeItem("arklynSearchHistory");
     displayHistory();
     alert("Search history cleared successfully!");
+  };
+
+  if (!hasBridge) {
+    finishClear();
     return;
   }
 
@@ -1041,13 +1061,9 @@ function clearHistory() {
       );
       return;
     }
-
-    localStorage.removeItem("arklynSearchHistory");
-    displayHistory();
-    alert("Search history cleared successfully!");
+    finishClear();
   });
 }
-
 // ======================================
 // SEARCH BUTTON
 // ======================================

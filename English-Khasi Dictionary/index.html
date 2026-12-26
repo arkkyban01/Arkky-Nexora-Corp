@@ -1011,46 +1011,42 @@ function openHistoryWord(word) {
 // ======================================
 
 function clearHistory() {
-
   const history = getSearchHistory();
-
   if (history.length === 0) {
-
     alert("Your search history is already empty.");
-
     return;
-
   }
 
   const confirmed = confirm(
     "To clear your search history, you must watch an advertisement. Continue?"
   );
-
   if (!confirmed) return;
 
+  const hasBridge =
+    typeof Android !== "undefined" &&
+    typeof Android.showInterstitialWithCallback === "function";
+
+  if (!hasBridge) {
+    localStorage.removeItem("arklynSearchHistory");
+    displayHistory();
+    alert("Search history cleared successfully!");
+    return;
+  }
+
   requestInterstitial("clear_history", function(completed) {
-
     if (!completed) {
-
       alert(
         "Advertisement unavailable or not completed. " +
         "Your search history has not been deleted."
       );
-
       return;
-
     }
 
     localStorage.removeItem("arklynSearchHistory");
-
     displayHistory();
-
     alert("Search history cleared successfully!");
-
   });
-
 }
-
 
 // ======================================
 // SEARCH BUTTON

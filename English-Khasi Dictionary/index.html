@@ -1109,6 +1109,7 @@ function handleSearch() {
 // ======================================
 
 
+
 function executeSearch(word, saveHistory = true) {
 
   clearTimeout(searchTimer);
@@ -1150,12 +1151,12 @@ function executeSearch(word, saveHistory = true) {
 
     if (requestId !== searchRequestId) return;
 
-    document.getElementById("searchLoader")
-      .classList.add("hidden");
-
-    isSearching = false;
-
     if (!adCompleted) {
+
+      document.getElementById("searchLoader")
+        .classList.add("hidden");
+
+      isSearching = false;
 
       showResultAd();
 
@@ -1172,10 +1173,23 @@ function executeSearch(word, saveHistory = true) {
       .value.trim().toLowerCase();
 
     if (currentWord !== word) {
+
+      document.getElementById("searchLoader")
+        .classList.add("hidden");
+
+      isSearching = false;
+
       showResultAd();
+
       return;
     }
 
+    isSearching = false;
+
+    document.getElementById("searchLoader")
+      .classList.add("hidden");
+
+    // DisplayWord controls the loading duration.
     displayWord(word);
 
   }
@@ -1199,20 +1213,20 @@ function executeSearch(word, saveHistory = true) {
 // DISPLAY DICTIONARY RESULT
 // ======================================
 
+
+
+
+
 function displayWord(word) {
 
   const defBox = document.getElementById("definitionBox");
-
   const content = document.getElementById("htmlContentArea");
-
   const exampleText = document.getElementById("exampleText");
-
   const exampleArea = document.getElementById("exampleArea");
-
   const resultHeading = document.getElementById("resultHeading");
+  const loader = document.getElementById("searchLoader");
 
   const definition = localDictionary[word];
-
   const example = secondaryExampleDatabase[word];
 
   document.getElementById("wordWatermark").textContent =
@@ -1223,36 +1237,78 @@ function displayWord(word) {
 
   defBox.style.backgroundColor = randomColor;
 
-  if (definition) {
+  defBox.classList.add("hidden");
 
-    // RESULT FOUND.
-    // Hide advertisement and show dictionary result.
+  hideResultAd();
 
-    hideResultAd();
+  // Show loading animation.
+  loader.classList.remove("hidden");
 
-    content.innerHTML = definition;
+  // Found = 5 seconds.
+  // Not found = 10 seconds.
+  const loadingTime = definition ? 5000 : 10000;
 
-    resultHeading.textContent = "Result:";
+  const requestId = searchRequestId;
 
-    exampleText.textContent =
-      example || "Khlem don Nongmuna.";
+  setTimeout(function() {
 
-    exampleArea.classList.remove("hidden");
+    // Ignore outdated searches.
+    if (requestId !== searchRequestId) return;
 
-    defBox.classList.remove("hidden");
+    const currentWord = document
+      .getElementById("wordInput")
+      .value.trim().toLowerCase();
 
-  } else {
+    if (currentWord !== word) return;
 
-    // RESULT NOT FOUND.
-    // Hide result and keep advertisement visible.
+    loader.classList.add("hidden");
 
-    defBox.classList.add("hidden");
+    if (definition) {
 
-    showResultAd();
+      // WORD FOUND
 
-  }
+      content.innerHTML = definition;
+
+      resultHeading.textContent = "Result:";
+
+      exampleText.textContent =
+        example || "Khlem don Nongmuna.";
+
+      exampleArea.classList.remove("hidden");
+
+      defBox.classList.remove("hidden");
+
+    } else {
+
+      // WORD NOT FOUND
+
+      exampleArea.classList.add("hidden");
+
+      resultHeading.textContent = "Result:";
+
+      content.innerHTML = `
+        <p style="
+          font-size:18px;
+          font-weight:bold;
+          line-height:1.7;
+        ">
+          <span style="color:green;">
+            Khlem ïoh jingbatai ïa kane ka kyntien
+          </span>
+          <span style="color:red;">
+            "${word}"
+          </span>.
+        </p>
+      `;
+
+      defBox.classList.remove("hidden");
+
+    }
+
+  }, loadingTime);
 
 }
+
 
 
 // ======================================

@@ -634,9 +634,14 @@ const secondaryExampleDatabase = {
 // SEARCH AND AD SETTINGS
 // ======================================
 
+// Permanent search count
 let searchCount = Number(
   localStorage.getItem("arklynSearchCount") || 0
 );
+
+// Reset first search whenever app opens
+let firstSearchThisLaunch = true;
+
 let searchTimer = null;
 let searchRequestId = 0;
 let isSearching = false;
@@ -646,8 +651,13 @@ const SEARCH_DELAY = 250;
 
 function shouldShowInterstitial(count) {
 
-  return count === 1 ||
-    (count >= 5 && count <= 1000 && count % 5 === 0);
+  // First search after every app opening
+  if (firstSearchThisLaunch) {
+    return true;
+  }
+
+  // Every 5 searches
+  return count % 5 === 0;
 
 }
 
@@ -1049,9 +1059,12 @@ function confirmClearHistoryNow() {
   };
 
   if (!hasBridge) {
-    finishClear();
-    return;
-  }
+  alert(
+    "Advertisement unavailable. " +
+    "Your search history has not been deleted."
+  );
+  return;
+}
 
   requestInterstitial("clear_history", function(completed) {
     if (!completed) {
@@ -1095,6 +1108,7 @@ function handleSearch() {
 // EXECUTE SEARCH
 // ======================================
 
+
 function executeSearch(word, saveHistory = true) {
 
   clearTimeout(searchTimer);
@@ -1103,14 +1117,12 @@ function executeSearch(word, saveHistory = true) {
 
   isSearching = true;
 
-  // Hide previous result.
   document.getElementById("definitionBox")
     .classList.add("hidden");
 
-  // Show banner while searching.
-  showResultAd();
+  document.getElementById("searchLoader")
+    .classList.remove("hidden");
 
-  // Count only new searches.
   if (saveHistory) {
 
     searchCount++;
@@ -1122,45 +1134,63 @@ function executeSearch(word, saveHistory = true) {
 
     saveSearchHistory(word);
 
-    // Show interstitial at scheduled searches.
-    if (shouldShowInterstitial(searchCount)) {
-      requestInterstitialAd();
-    }
-
   }
 
-  document.getElementById("searchLoader")
-    .classList.remove("hidden");
+  const isFirstSearch = firstSearchThisLaunch;
 
-  searchTimer = setTimeout(function() {
+  if (saveHistory && firstSearchThisLaunch) {
+    firstSearchThisLaunch = false;
+  }
+
+  const mustWatchAd =
+    saveHistory &&
+    (isFirstSearch || searchCount % 5 === 0);
+
+  function finishSearch(adCompleted) {
 
     if (requestId !== searchRequestId) return;
+
+    document.getElementById("searchLoader")
+      .classList.add("hidden");
+
+    isSearching = false;
+
+    if (!adCompleted) {
+
+      showResultAd();
+
+      alert(
+        "Please watch the advertisement completely " +
+        "to unlock your dictionary result."
+      );
+
+      return;
+    }
 
     const currentWord = document
       .getElementById("wordInput")
       .value.trim().toLowerCase();
 
     if (currentWord !== word) {
-
-      isSearching = false;
-
-      document.getElementById("searchLoader")
-        .classList.add("hidden");
-
       showResultAd();
-
       return;
-
     }
 
     displayWord(word);
 
-    isSearching = false;
+  }
 
-    document.getElementById("searchLoader")
-      .classList.add("hidden");
+  if (mustWatchAd) {
 
-  }, SEARCH_DELAY);
+    requestInterstitial("search", function(completed) {
+      finishSearch(completed);
+    });
+
+  } else {
+
+    finishSearch(true);
+
+  }
 
 }
 
@@ -1224,12 +1254,13 @@ function displayWord(word) {
 
 }
 
+
 // ======================================
-// INTERSTITIAL AD CALLBACK SYSTEM
+// ANDROID INTERSTITIAL AD SYSTEM
 // ======================================
+
 
 let interstitialRequestNumber = 0;
-
 let pendingInterstitialActions = {};
 
 function requestInterstitial(purpose, callback) {
@@ -1238,20 +1269,35 @@ function requestInterstitial(purpose, callback) {
     typeof Android === "undefined" ||
     typeof Android.showInterstitialWithCallback !== "function"
   ) {
-
-    console.log("Interstitial bridge unavailable.");
+    console.log("Interstitial ad bridge unavailable.");
 
     if (callback) callback(false);
 
     return;
-
   }
 
   const requestId = String(++interstitialRequestNumber);
 
+  const timeout = setTimeout(function() {
+
+    const action = pendingInterstitialActions[requestId];
+
+    if (!action) return;
+
+    delete pendingInterstitialActions[requestId];
+
+    console.warn("Interstitial callback timeout:", requestId);
+
+    if (action.callback) {
+      action.callback(false);
+    }
+
+  }, 50000); // 50 seconds
+
   pendingInterstitialActions[requestId] = {
     purpose: purpose,
-    callback: callback || null
+    callback: callback || null,
+    timeout: timeout
   };
 
   try {
@@ -1260,7 +1306,9 @@ function requestInterstitial(purpose, callback) {
 
   } catch (error) {
 
-    console.error("Interstitial request error:", error);
+    console.error("Interstitial error:", error);
+
+    clearTimeout(timeout);
 
     delete pendingInterstitialActions[requestId];
 
@@ -1271,28 +1319,28 @@ function requestInterstitial(purpose, callback) {
 }
 
 
+
 // ======================================
 // ANDROID INTERSTITIAL RESPONSE
 // ======================================
 
-// Android must call this function after the ad finishes
-// or when an ad cannot be shown.
 
 window.onInterstitialAdResult = function(requestId, status) {
 
-  const action = pendingInterstitialActions[String(requestId)];
+  const id = String(requestId);
+
+  const action = pendingInterstitialActions[id];
 
   if (!action) return;
 
-  delete pendingInterstitialActions[String(requestId)];
+  clearTimeout(action.timeout);
 
-  // Only a completed ad unlocks protected actions.
+  delete pendingInterstitialActions[id];
+
   const completed = status === "dismissed";
 
   if (action.callback) {
-
     action.callback(completed);
-
   }
 
 };
@@ -1362,7 +1410,7 @@ function shareApp() {
 function contactUs() {
 
   window.location.href =
-    "mailto:your-email@gmail.com?subject=Contact%20Arklyn.Studio";
+    "mailto:arkkyban01@gmail.com?subject=Contact%20Arklyn.Studio";
 
 }
 
@@ -1400,7 +1448,7 @@ function sendFeedback(event) {
   );
 
   window.location.href =
-    "mailto:your-email@gmail.com?subject=" + subject + "&body=" + body;
+    "mailto:arkkyban01@gmail.com?subject=" + subject + "&body=" + body;
 
 }
 
@@ -1456,3 +1504,4 @@ window.addEventListener("load", function() {
 
 </body>
 </html>
+

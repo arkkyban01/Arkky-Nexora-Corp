@@ -493,7 +493,7 @@ input:focus, textarea:focus {
     <p>Have questions, suggestions or need help? Contact our team through email.</p>
     <h3>Contact Information</h3>
     <p><strong>Company:</strong> Arklyn.Studio</p>
-    <p><strong>Email:</strong> your-email@gmail.com</p>
+    <p><strong>Email:</strong> arkkyban01@gmail.com</p>
 
     <button onclick="contactUs()">
       <i class="fas fa-paper-plane"></i> Send Email
@@ -1364,34 +1364,38 @@ function shareApp() {
 
   closeMenu();
 
+  // Replace this with your actual app download URL.
+  const appLink = "YOUR_APP_DOWNLOAD_LINK_HERE";
+
   const shareText =
     "📚 KB's Dictionary English sha Khasi\n\n" +
     "Learn Khasi and English easily!\n\n" +
-    "Download the app from our official download page.";
+    "Download the app here:\n" +
+    appLink;
 
   if (navigator.share) {
 
     navigator.share({
-      title: "KB's Dictionary",
-      text: shareText
+      title: "KB's Dictionary English sha Khasi",
+      text: shareText,
+      url: appLink
     }).catch(function(error) {
 
       console.log("Share cancelled:", error);
 
     });
 
-  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+  } else if (
+    navigator.clipboard &&
+    navigator.clipboard.writeText
+  ) {
 
     navigator.clipboard.writeText(shareText)
       .then(function() {
-
-        alert("Share message copied!");
-
+        alert("App download link copied successfully!");
       })
       .catch(function() {
-
         alert(shareText);
-
       });
 
   } else {
@@ -1401,6 +1405,7 @@ function shareApp() {
   }
 
 }
+
 
 
 // ======================================

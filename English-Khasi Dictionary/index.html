@@ -354,6 +354,127 @@ input:focus, textarea:focus {
   .search-box { padding: 10px; }
   .search-box button { padding: 8px 10px; }
 }
+
+
+/* ======================================
+   RESPONSIVE ANDROID SCREEN SUPPORT
+====================================== */
+
+html {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  width: 100%;
+  min-width: 280px;
+  overflow-x: hidden;
+
+  padding-left:
+    env(safe-area-inset-left);
+
+  padding-right:
+    env(safe-area-inset-right);
+
+  padding-bottom:
+    calc(30px + env(safe-area-inset-bottom));
+}
+
+header {
+  width: 100%;
+  min-height: 60px;
+  flex-wrap: nowrap;
+}
+
+header h1 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+main,
+.content-page {
+  width: 100%;
+  max-width: 700px;
+}
+
+.search-box {
+  width: 100%;
+  min-width: 0;
+}
+
+.search-box input {
+  width: 100%;
+  min-width: 0;
+}
+
+.card,
+.page-card {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#htmlContentArea {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 480px) {
+
+  header {
+    gap: 10px;
+    padding: 9px;
+  }
+
+  header h1 {
+    font-size: 18px;
+  }
+
+  main,
+  .content-page {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .page-card {
+    padding: 15px;
+  }
+
+  .search-box {
+    padding: 9px;
+    gap: 5px;
+  }
+
+  .search-box button {
+    padding: 9px 12px;
+    white-space: nowrap;
+  }
+
+  .word-watermark {
+    font-size: 42px;
+  }
+
+}
+
+@media (min-width: 768px) {
+
+  main,
+  .content-page {
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+}
+
 </style>
 </head>
 
@@ -601,6 +722,9 @@ input:focus, textarea:focus {
 
 
 <script>
+
+const APP_DOWNLOAD_URL =
+  "YOUR_REAL_PLAY_STORE_OR_APK_LINK";
 
 // ======================================
 // DICTIONARY DATABASE
@@ -987,22 +1111,10 @@ function displayHistory() {
 // OPEN OLD HISTORY RESULT
 // ======================================
 
+
 function openHistoryWord(word) {
 
-  requestInterstitial("history_open", function(completed) {
-
-    if (!completed) {
-
-      alert(
-        "The advertisement could not be completed. " +
-        "Your previous result has not been opened. Please try again."
-      );
-
-      return;
-
-    }
-
-    // Only open after the ad has been dismissed.
+  function openWord() {
 
     const input = document.getElementById("wordInput");
 
@@ -1016,9 +1128,23 @@ function openHistoryWord(word) {
 
     executeSearch(word.toLowerCase(), false);
 
+  }
+
+  // Offline users can open history immediately.
+  if (!navigator.onLine) {
+    openWord();
+    return;
+  }
+
+  requestInterstitial("history_open", function(completed) {
+
+    // Open the saved word regardless of ad result.
+    openWord();
+
   });
 
 }
+
 
 // ======================================
 // CLEAR HISTORY WITH INTERSTITIAL
@@ -1044,39 +1170,40 @@ function cancelClearHistory() {
   if (box) box.classList.add("hidden");
 }
 
+
 function confirmClearHistoryNow() {
+
   const box = document.getElementById("clearConfirmBox");
-  if (box) box.classList.add("hidden");
 
-  const hasBridge =
-    typeof Android !== "undefined" &&
-    typeof Android.showInterstitialWithCallback === "function";
+  if (box) {
+    box.classList.add("hidden");
+  }
 
-  const finishClear = function() {
+  function finishClear() {
+
     localStorage.removeItem("arklynSearchHistory");
-    displayHistory();
-    alert("Search history cleared successfully!");
-  };
 
-  if (!hasBridge) {
-  alert(
-    "Advertisement unavailable. " +
-    "Your search history has not been deleted."
-  );
-  return;
-}
+    displayHistory();
+
+    alert("Search history cleared successfully!");
+
+  }
+
+  // Clear immediately when offline.
+  if (!navigator.onLine) {
+    finishClear();
+    return;
+  }
 
   requestInterstitial("clear_history", function(completed) {
-    if (!completed) {
-      alert(
-        "Advertisement unavailable or not completed. " +
-        "Your search history has not been deleted."
-      );
-      return;
-    }
+
+    // Never block history deletion because of an ad.
     finishClear();
+
   });
+
 }
+
 // ======================================
 // SEARCH BUTTON
 // ======================================
@@ -1110,6 +1237,7 @@ function handleSearch() {
 
 
 
+
 function executeSearch(word, saveHistory = true) {
 
   clearTimeout(searchTimer);
@@ -1124,50 +1252,21 @@ function executeSearch(word, saveHistory = true) {
   document.getElementById("searchLoader")
     .classList.remove("hidden");
 
-  if (saveHistory) {
-
-    searchCount++;
-
-    localStorage.setItem(
-      "arklynSearchCount",
-      String(searchCount)
-    );
-
-    saveSearchHistory(word);
-
-  }
+  // Determine whether this search should show an ad.
+  const nextSearchCount = searchCount + 1;
 
   const isFirstSearch = firstSearchThisLaunch;
 
-  if (saveHistory && firstSearchThisLaunch) {
-    firstSearchThisLaunch = false;
-  }
-
   const mustWatchAd =
     saveHistory &&
-    (isFirstSearch || searchCount % 5 === 0);
+    navigator.onLine &&
+    (isFirstSearch || nextSearchCount % 5 === 0);
 
-  function finishSearch(adCompleted) {
+  function finishSearch() {
 
     if (requestId !== searchRequestId) return;
 
-    if (!adCompleted) {
-
-      document.getElementById("searchLoader")
-        .classList.add("hidden");
-
-      isSearching = false;
-
-      showResultAd();
-
-      alert(
-        "Please watch the advertisement completely " +
-        "to unlock your dictionary result."
-      );
-
-      return;
-    }
-
+    // Make sure the user has not changed the search.
     const currentWord = document
       .getElementById("wordInput")
       .value.trim().toLowerCase();
@@ -1184,12 +1283,29 @@ function executeSearch(word, saveHistory = true) {
       return;
     }
 
+    // Save history only when the search proceeds.
+    if (saveHistory) {
+
+      searchCount++;
+
+      localStorage.setItem(
+        "arklynSearchCount",
+        String(searchCount)
+      );
+
+      saveSearchHistory(word);
+
+      firstSearchThisLaunch = false;
+
+    }
+
     isSearching = false;
 
     document.getElementById("searchLoader")
       .classList.add("hidden");
 
-    // DisplayWord controls the loading duration.
+    // Always display the dictionary result.
+    // Advertisement failure must never block searching.
     displayWord(word);
 
   }
@@ -1197,16 +1313,20 @@ function executeSearch(word, saveHistory = true) {
   if (mustWatchAd) {
 
     requestInterstitial("search", function(completed) {
-      finishSearch(completed);
+
+      // Continue whether the ad succeeds or fails.
+      finishSearch();
+
     });
 
   } else {
 
-    finishSearch(true);
+    finishSearch();
 
   }
 
 }
+
 
 
 // ======================================
@@ -1244,9 +1364,9 @@ function displayWord(word) {
   // Show loading animation.
   loader.classList.remove("hidden");
 
-  // Found = 5 seconds.
-  // Not found = 10 seconds.
-  const loadingTime = definition ? 5000 : 10000;
+  // Found = 4 seconds.
+  // Not found = 8 seconds.
+  const loadingTime = definition ? 4000 : 8000;
 
   const requestId = searchRequestId;
 
@@ -1286,20 +1406,27 @@ function displayWord(word) {
 
       resultHeading.textContent = "Result:";
 
-      content.innerHTML = `
-        <p style="
-          font-size:18px;
-          font-weight:bold;
-          line-height:1.7;
-        ">
-          <span style="color:green;">
-            Khlem ïoh jingbatai ïa kane ka kyntien
-          </span>
-          <span style="color:red;">
-            "${word}"
-          </span>.
-        </p>
-      `;
+      content.replaceChildren();
+
+const message = document.createElement("p");
+
+message.style.fontSize = "18px";
+message.style.fontWeight = "bold";
+message.style.lineHeight = "1.7";
+
+const khasiText = document.createElement("span");
+khasiText.style.color = "green";
+khasiText.textContent =
+  "Khlem ïoh jingbatai ïa kane ka kyntien ";
+
+const searchedWord = document.createElement("span");
+searchedWord.style.color = "red";
+searchedWord.textContent = `"${word}"`;
+
+message.appendChild(khasiText);
+message.appendChild(searchedWord);
+
+content.appendChild(message);
 
       defBox.classList.remove("hidden");
 
@@ -1311,93 +1438,176 @@ function displayWord(word) {
 
 
 
-// ======================================
-// ANDROID INTERSTITIAL AD SYSTEM
-// ======================================
 
+// ======================================
+// ANDROID INTERSTITIAL AD QUEUE SYSTEM
+// ======================================
 
 let interstitialRequestNumber = 0;
+
 let pendingInterstitialActions = {};
 
+let interstitialQueue = [];
+
+let activeInterstitialRequest = null;
+
+const INTERSTITIAL_TIMEOUT = 50000;
+
+
+// Request an interstitial advertisement
+
 function requestInterstitial(purpose, callback) {
+
+  const requestId = String(++interstitialRequestNumber);
+
+  const request = {
+    id: requestId,
+    purpose: purpose,
+    callback: callback || null,
+    timeout: null,
+    completed: false
+  };
+
+  pendingInterstitialActions[requestId] = request;
+
+  interstitialQueue.push(request);
+
+  processInterstitialQueue();
+
+}
+
+
+// Process only one advertisement at a time
+
+function processInterstitialQueue() {
+
+  if (activeInterstitialRequest !== null) {
+    return;
+  }
+
+  if (interstitialQueue.length === 0) {
+    return;
+  }
 
   if (
     typeof Android === "undefined" ||
     typeof Android.showInterstitialWithCallback !== "function"
   ) {
-    console.log("Interstitial ad bridge unavailable.");
 
-    if (callback) callback(false);
+    const unavailableRequest = interstitialQueue.shift();
+
+    finishInterstitial(
+      unavailableRequest.id,
+      false
+    );
 
     return;
+
   }
 
-  const requestId = String(++interstitialRequestNumber);
+  const request = interstitialQueue.shift();
 
-  const timeout = setTimeout(function() {
+  activeInterstitialRequest = request;
 
-    const action = pendingInterstitialActions[requestId];
+  request.timeout = setTimeout(function() {
 
-    if (!action) return;
+    finishInterstitial(request.id, false);
 
-    delete pendingInterstitialActions[requestId];
+  }, INTERSTITIAL_TIMEOUT);
 
-    console.warn("Interstitial callback timeout:", requestId);
-
-    if (action.callback) {
-      action.callback(false);
-    }
-
-  }, 50000); // 50 seconds
-
-  pendingInterstitialActions[requestId] = {
-    purpose: purpose,
-    callback: callback || null,
-    timeout: timeout
-  };
 
   try {
 
-    Android.showInterstitialWithCallback(requestId);
+    Android.showInterstitialWithCallback(request.id);
 
   } catch (error) {
 
-    console.error("Interstitial error:", error);
+    console.error("Interstitial request error:", error);
 
-    clearTimeout(timeout);
-
-    delete pendingInterstitialActions[requestId];
-
-    if (callback) callback(false);
+    finishInterstitial(request.id, false);
 
   }
 
 }
 
 
+// Complete an advertisement request
+
+function finishInterstitial(requestId, completed) {
+
+  const id = String(requestId);
+
+  const request = pendingInterstitialActions[id];
+
+  // Ignore unknown or duplicate callbacks
+
+  if (!request || request.completed) {
+    return;
+  }
+
+  request.completed = true;
+
+  clearTimeout(request.timeout);
+
+  delete pendingInterstitialActions[id];
+
+  // Release the active advertisement
+
+  if (
+    activeInterstitialRequest &&
+    activeInterstitialRequest.id === id
+  ) {
+
+    activeInterstitialRequest = null;
+
+  } else {
+
+    // Remove an unsuccessful queued request if necessary
+
+    interstitialQueue = interstitialQueue.filter(
+      item => item.id !== id
+    );
+
+  }
+
+  // Execute the original callback safely
+
+  try {
+
+    if (request.callback) {
+      request.callback(completed === true);
+    }
+
+  } catch (error) {
+
+    console.error("Interstitial callback error:", error);
+
+  }
+
+  // Start the next queued advertisement
+
+  processInterstitialQueue();
+
+}
+
 
 // ======================================
 // ANDROID INTERSTITIAL RESPONSE
 // ======================================
 
-
 window.onInterstitialAdResult = function(requestId, status) {
 
-  const id = String(requestId);
+  const normalizedStatus = String(status)
+    .toLowerCase()
+    .trim();
 
-  const action = pendingInterstitialActions[id];
+  const completed =
+    normalizedStatus === "dismissed";
 
-  if (!action) return;
-
-  clearTimeout(action.timeout);
-
-  delete pendingInterstitialActions[id];
-
-  const completed = status === "dismissed";
-
-  if (action.callback) {
-    action.callback(completed);
-  }
+  finishInterstitial(
+    requestId,
+    completed
+  );
 
 };
 
@@ -1412,6 +1622,7 @@ function requestInterstitialAd() {
 
 }
 
+
 // ======================================
 // SHARE APP
 // ======================================
@@ -1420,8 +1631,7 @@ function shareApp() {
 
   closeMenu();
 
-  // Replace this with your actual app download URL.
-  const appLink = "YOUR_APP_DOWNLOAD_LINK_HERE";
+  const appLink = APP_DOWNLOAD_URL;
 
   const shareText =
     "📚 KB's Dictionary English sha Khasi\n\n" +
@@ -1461,8 +1671,6 @@ function shareApp() {
   }
 
 }
-
-
 
 // ======================================
 // CONTACT US
